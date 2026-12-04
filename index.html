@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>锦衣听辞 · 定陵玉圭案</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-backdrop"></div>
+  <div class="bg-vignette"></div>
+
+  <!-- ==================== 电影级单机大作全屏主界面（Title Screen） ==================== -->
+  <section class="main-menu" id="mainMenu">
+    <div class="menu-hero-bg"></div>
+    <div class="menu-hero-scrim"></div>
+    <canvas class="menu-particles" id="menuParticles" aria-hidden="true"></canvas>
+
+    <div class="menu-layout">
+      <!-- 左侧：大标题 + 御印 + 主菜单命令列 -->
+      <div class="menu-left-col">
+        <div class="menu-brand-lockup">
+          <img class="menu-seal-img" src="./assets/icon_menu_seal.png" alt="锦衣密档御印" />
+          <div class="menu-eyebrow">万历年间 · 天寿山北镇抚司实录</div>
+        </div>
+        <h1 class="menu-title">锦 衣 听 辞</h1>
+        <div class="menu-gold-rule"></div>
+        <p class="menu-tagline">
+          提灯夜勘明陵疑案 · 拍案戳穿群臣谎言 · 飞鱼绣春殿内擒凶
+        </p>
+
+        <div class="menu-cmd-list">
+          <button class="menu-cmd-primary" id="btnMenuStartStory">
+            <img class="cmd-emblem" src="./assets/icon_btn_story.png" alt="启封查案" />
+            <span class="cmd-text">
+              <strong>启封查案</strong>
+              <small>按顺序连破三案 · 从卷一定陵玉圭案启程</small>
+            </span>
+            <span class="cmd-arrow">启封 ›</span>
+          </button>
+
+          <button class="menu-cmd-endless" id="btnMenuEndless">
+            <img class="cmd-emblem" src="./assets/icon_btn_endless.png" alt="无尽模式" />
+            <span class="cmd-text">
+              <strong>无尽模式</strong>
+              <small>纯粹殿内无双爽打 · 每波强化技能 · 群敌与首领轮番来袭</small>
+            </span>
+            <span class="cmd-arrow">拔刀 ›</span>
+          </button>
+
+          <div class="menu-cmd-row">
+            <button class="btn btn-ghost menu-sub-btn" id="btnMenuAudio">🎵 乐音：开</button>
+            <button class="btn btn-ghost menu-sub-btn" id="btnMenuAi">⚙️ AI 推理引擎</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：三卷明代宫廷漆金卷轴选关 -->
+      <div class="menu-right-col">
+        <div class="menu-scroll-header">
+          <span>北镇抚司 · 三案卷宗</span>
+          <span class="menu-scroll-tip">可直选任一卷宗启封，或按序连破三案</span>
+        </div>
+        <div class="menu-case-stack" id="menuCaseGrid">
+          <button class="menu-scroll-card" data-start-case="dingling">
+            <div class="scroll-thumb">
+              <img src="./assets/ev_jade_record.png" alt="卷一 定陵玉圭案" />
+              <span class="scroll-num">卷一</span>
+            </div>
+            <div class="scroll-body">
+              <div class="scroll-head">
+                <h3>定陵玉圭案</h3>
+                <span class="menu-case-status" id="menuStatus_dingling">待启封</span>
+              </div>
+              <p>秋祭前夜苍璧玉圭失窃 · 享殿验物 + 三人堂审 + 擒拿陆承恩与暗卫</p>
+              <div class="scroll-tags"><span>★☆☆ 入门</span><span>烟雾潜逃 · 暗卫增援</span></div>
+            </div>
+          </button>
+
+          <button class="menu-scroll-card" data-start-case="yongling">
+            <div class="scroll-thumb">
+              <img src="./assets/case2_yongling_cover.png" alt="卷二 永陵失银案" />
+              <span class="scroll-num">卷二</span>
+            </div>
+            <div class="scroll-body">
+              <div class="scroll-head">
+                <h3>永陵失银案</h3>
+                <span class="menu-case-status" id="menuStatus_yongling">待启封</span>
+              </div>
+              <p>十万两官银暗中调包铅锭 · 银库夜勘 + 堂审破局 + 双贼番子伏兵激战</p>
+              <div class="scroll-tags"><span>★★☆ 进阶</span><span>双贼包抄 · 飞镖雨</span></div>
+            </div>
+          </button>
+
+          <button class="menu-scroll-card" data-start-case="xuande">
+            <div class="scroll-thumb">
+              <img src="./assets/case3_xuande_cover.png" alt="卷三 宣德金印案" />
+              <span class="scroll-num">卷三</span>
+            </div>
+            <div class="scroll-body">
+              <div class="scroll-head">
+                <h3>宣德金印案</h3>
+                <span class="menu-case-status" id="menuStatus_xuande">待启封</span>
+              </div>
+              <p>御赐盘龙金印遭白莲妖道劫夺 · 宝殿验阵 + 堂审对决 + 护盾妖道影傀大阵</p>
+              <div class="scroll-tags"><span>★★★ 终极</span><span>护体金盾 · 影傀无双</span></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 顶部仪仗状态栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal-stamp" aria-hidden="true">锦衣<br />听辞</div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>锦衣听辞</h1>
+          <span class="active-case-pill" id="activeCasePill">卷一 · 定陵玉圭案</span>
+        </div>
+        <p class="brand-meta" id="brandMeta">万历十四年秋 · 昌平天寿山定陵享殿</p>
+      </div>
+    </div>
+
+    <!-- 当前案件的一二三幕线性进度条（按剧情逐步解锁推进，不可乱跳） -->
+    <div class="scene-switcher linear-stepper" id="sceneSwitcher">
+      <div class="scene-tab active" data-scene="explore" id="tabSceneExplore">
+        一 · 提灯验物 <span class="scene-badge" id="exploreBadge">0/4</span>
+      </div>
+      <span class="scene-arrow">›</span>
+      <div class="scene-tab locked" data-scene="trial" id="tabSceneTrial">
+        二 · 堂审戳谎
+      </div>
+      <span class="scene-arrow">›</span>
+      <div class="scene-tab locked" data-scene="chase" id="tabSceneChase">
+        三 · 殿内擒凶
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div class="stat-pill" id="timeStatPill" title="剩余审讯刻漏（亥初至寅正，自由问话不消耗）">
+        <span class="stat-icon" id="iconHourglass"></span>
+        <div class="stat-content">
+          <div class="stat-row">
+            <span class="stat-label">刻漏</span>
+            <span class="stat-value" id="timeLeftValue">12 / 12 刻</span>
+          </div>
+          <div class="stat-bar"><div class="stat-bar-fill gold" id="timeBarFill" style="width: 100%"></div></div>
+        </div>
+      </div>
+      <div class="stat-pill" id="authorityStatPill" title="锦衣公信力">
+        <span class="stat-icon crimson" id="iconAuthority"></span>
+        <div class="stat-content">
+          <div class="stat-row">
+            <span class="stat-label">公信</span>
+            <span class="stat-value" id="authorityValue">5 / 5</span>
+          </div>
+          <div class="authority-tokens" id="authorityTokens"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnBackMenu" title="返回主界面选择卷宗">主界面</button>
+      <button class="btn btn-ghost" id="btnAudio" title="切换自适应古风配乐与音效">乐音：开</button>
+      <button class="btn btn-ghost" id="btnAiConfig" title="配置可选大模型 API">
+        <span class="ai-dot" id="aiStatusDot"></span>
+        <span id="aiModeLabel">本地引擎</span>
+      </button>
+      <button class="btn btn-ghost" id="btnRestart" title="重开新局">重审</button>
+      <button class="btn btn-crimson" id="btnVerdict">
+        <span class="btn-icon" id="iconSeal"></span>
+        <span>呈递奏疏</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 场景一：提灯夜勘定陵享殿 ==================== -->
+  <section class="scene-explore" id="sceneExplore">
+    <div class="explore-canvas" id="exploreCanvas">
+      <!-- 实时动态宫灯黑暗遮罩层（鼠标移动即提灯照明） -->
+      <div class="lantern-darkness" id="lanternDarkness"></div>
+      <div class="lantern-cursor" id="lanternCursor" aria-hidden="true"></div>
+
+      <!-- 4 个世界锚定可勘验点位 -->
+      <button class="hotspot" data-spot="spot_token" style="left: 22%; top: 71%;">
+        <span class="hotspot-ring"></span>
+        <span class="hotspot-core"></span>
+        <span class="hotspot-label">享殿朱红门缝</span>
+      </button>
+
+      <button class="hotspot" data-spot="spot_record" style="left: 44%; top: 67%;">
+        <span class="hotspot-ring"></span>
+        <span class="hotspot-core"></span>
+        <span class="hotspot-label">供桌礼器档册</span>
+      </button>
+
+      <button class="hotspot" data-spot="spot_incense" style="left: 63%; top: 56%;">
+        <span class="hotspot-ring"></span>
+        <span class="hotspot-core"></span>
+        <span class="hotspot-label">青铜香炉案几</span>
+      </button>
+
+      <button class="hotspot" data-spot="spot_vent" style="left: 77%; top: 37%;">
+        <span class="hotspot-ring"></span>
+        <span class="hotspot-core"></span>
+        <span class="hotspot-label">西壁藻井暗格</span>
+      </button>
+
+      <!-- 底部勘验指引条（验明全部 4 处破绽后自动解锁升堂） -->
+      <div class="explore-hud">
+        <div class="explore-hud-left">
+          <div class="explore-kicker">第一幕 · 提灯夜勘 · 移动鼠标提灯照明</div>
+          <p class="explore-desc" id="exploreStatusText">
+            今夜亥初苍璧玉圭于此失窃。请提灯搜寻享殿 4 处疑点，查明全部破绽后即可升堂提审！
+          </p>
+        </div>
+        <div class="explore-hud-right">
+          <div class="explore-progress" id="exploreProgressText">已验明 0 / 4</div>
+          <button class="btn btn-crimson btn-lg" id="btnGoTrial" disabled>尚余 4 处待验</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 高清文物放大镜找破绽弹窗（取代长按进度条，亲手在文物图上找疑点） -->
+  <div class="modal-backdrop" id="inspectModal">
+    <div class="modal-card inspect-card">
+      <div class="modal-header-row">
+        <h3 class="modal-title" id="inspectTitle">文物验勘</h3>
+        <button class="icon-close" data-close="inspectModal">×</button>
+      </div>
+
+      <div class="inspect-stage" id="inspectStage">
+        <div class="inspect-art-box magnifier-box" id="inspectIconWrap">
+          <img id="inspectArtImg" src="./assets/ev_wood_token.png" alt="物证特写" draggable="false" />
+          <div class="inspect-veil" id="inspectVeil"></div>
+          <div class="inspect-scan-line" id="inspectScanLine"></div>
+          <div class="magnifier-lens hidden" id="inspectLens"></div>
+          <div class="inspect-stamp-mark hidden" id="inspectStampMark"><span>破绽</span></div>
+        </div>
+        <div class="inspect-search-controls" id="inspectSearchControls">
+          <div class="inspect-progress-track">
+            <div class="inspect-progress-fill" id="inspectProgressFill" style="width: 0%"></div>
+          </div>
+          <button class="btn btn-gold btn-lg inspect-hold-btn" id="btnInspectHold">
+            按住不放 · 拨开搜寻
+          </button>
+        </div>
+        <div class="inspect-clue-hidden" id="inspectClueText"></div>
+        <p class="inspect-tip" id="inspectDesc">第一步：按住按钮（或长按 Space）拨开表层搜出物证</p>
+      </div>
+
+      <div class="modal-footer hidden" id="inspectDoneFooter">
+        <button class="btn btn-crimson btn-lg" id="btnInspectCollect">收入案卷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 场景三：当前案件 · 殿内擒凶（2D 俯视角轻动作追捕关） ==================== -->
+  <section class="scene-chase hidden" id="sceneChase">
+    <div class="chase-shell">
+      <div class="chase-topbar">
+        <div>
+          <h2 id="chaseCaseHeading">卷一 · 定陵玉圭案 · 殿内擒凶</h2>
+          <p id="chaseCaseSubtitle">WASD 移动 · Space 冲刺 · 左键/J 擒拿弹反 · Q 飞锁拉拽 · E 绣春震荡清弹破盾</p>
+        </div>
+        <div class="chase-topbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btnChaseBackTrial">← 返回二幕堂审</button>
+          <button class="btn btn-crimson btn-sm" id="btnChaseSkip">跳过追捕 · 直接上奏</button>
+        </div>
+      </div>
+      <div class="chase-mount" id="chaseMount">
+        <div class="chase-loading">正在布阵享殿追捕场……</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全屏剧情过渡动画层（一幕→二幕升堂 / 二幕→三幕元凶夺路而逃！） -->
+  <div class="cutscene-overlay hidden" id="cutsceneOverlay">
+    <div class="cutscene-card" id="cutsceneCard">
+      <div class="cutscene-alert-stripe" id="cutsceneKicker">紧 急 变 故</div>
+      <div class="cutscene-media">
+        <img id="cutsceneImg" src="./assets/portrait_lu.png" alt="剧情特写" />
+      </div>
+      <h2 class="cutscene-title" id="cutsceneTitle">元凶狗急跳墙 · 夺路而逃！</h2>
+      <p class="cutscene-body" id="cutsceneBody"></p>
+      <div class="cutscene-actions">
+        <button class="btn btn-crimson btn-xl" id="btnCutsceneContinue">⚔️ 拔刀追捕 · 进入殿内擒凶！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 幕间丝滑黑金转场幕布 -->
+  <div class="scene-curtain hidden" id="sceneCurtain" aria-hidden="true">
+    <div class="curtain-inner">
+      <div class="curtain-kicker" id="curtainKicker">卷一 · 定陵玉圭案</div>
+      <div class="curtain-title" id="curtainTitle">第二幕 · 北镇抚司堂审</div>
+    </div>
+  </div>
+
+  <!-- ==================== 场景二：北镇抚司堂审（视觉小说大舞台） ==================== -->
+  <main class="workspace hidden" id="sceneTrial">
+    <!-- 左栏：嫌疑人名册 + 可拖拽案卷物证 -->
+    <aside class="panel panel-left" id="panelLeft">
+      <section class="section-block">
+        <div class="section-header">
+          <h2>涉案人等</h2>
+          <span class="section-tag">点击提审</span>
+        </div>
+        <div class="suspect-list" id="suspectList"></div>
+      </section>
+
+      <section class="section-block dossier-block" id="dossierSection">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="evidences" id="tabEvidences">
+            案卷物证 <span class="tab-count" id="evidenceCount">0</span>
+            <span class="tab-unread hidden" id="unreadEvDot"></span>
+          </button>
+          <button class="tab-btn" data-tab="testimonies" id="tabTestimonies">
+            录得口供 <span class="tab-count" id="testimonyCount">0</span>
+            <span class="tab-unread hidden" id="unreadTestDot"></span>
+          </button>
+        </div>
+        <div class="drag-hint">提示：可直接将物证拖入公堂舞台拍案质证</div>
+        <div class="dossier-list" id="dossierList"></div>
+      </section>
+    </aside>
+
+    <!-- 中栏：全画幅视觉小说公堂演播舞台 -->
+    <section class="panel panel-center vn-stage" id="stagePanel">
+      <!-- 顶部嫌疑人状态条 -->
+      <div class="vn-topbar" id="stageHero">
+        <div class="vn-identity">
+          <h2 id="suspectName">陆承恩</h2>
+          <span class="suspect-title" id="suspectTitle">钦天监监副</span>
+          <span class="emotion-pill emotion-calm" id="emotionBadge">镇定</span>
+        </div>
+
+        <div class="defense-box" id="defenseBox">
+          <div class="defense-head">
+            <span>心理防线</span>
+            <strong id="defenseValue">100 / 100</strong>
+          </div>
+          <div class="defense-track">
+            <div class="defense-fill" id="defenseFill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost btn-sm" id="btnOpenHistory">堂审实录</button>
+      </div>
+
+      <!-- 中央大立绘公堂舞台（上方匾额+密令指引 + 大比例主角立绘） -->
+      <div class="vn-arena mood-calm" id="vnArena">
+        <!-- 公堂顶部：明代御赐匾额 + 按需锦囊提示（不再强行剧透，保留推理成就感） -->
+        <div class="hall-header-overlay">
+          <div class="hall-plaque">北 镇 抚 司 · 敕 审 堂</div>
+          <div class="hall-hint-toggle-row">
+            <button class="btn btn-ghost btn-sm hint-pill-btn" id="btnToggleCompass">
+              💡 求锦囊提示
+            </button>
+          </div>
+          <div class="hall-compass-bar hidden" id="compassCard">
+            <span class="compass-step" id="compassStep">线索 1 / 5</span>
+            <span class="compass-inline-text" id="compassBody">先提审胡振海，出示「半枚金丝楠木符牌」揭穿嫁祸！</span>
+            <button class="btn btn-gold btn-sm" id="btnCompassGo">立刻提审</button>
+          </div>
+        </div>
+
+        <div class="vn-drop-halo hidden" id="vnDropHalo">
+          <span>松手拍案 · 当堂质证！</span>
+        </div>
+
+        <div class="vn-portrait-actor" id="portraitFrame">
+          <img id="suspectPortrait" src="./assets/portrait_lu.png" alt="嫌疑人立绘" />
+          <div class="vn-portrait-shadow"></div>
+        </div>
+
+        <!-- 右下角极简浮空总入口按钮（点开再浮出令签匣 / 问话手折，平时把画面还给公堂） -->
+        <div class="stage-floating-dock" id="stageFloatingDock">
+          <button class="dock-master-btn primary" id="btnToggleTally">
+            <span class="dock-seal">令</span>
+            <span class="dock-label">公堂令签</span>
+          </button>
+          <button class="dock-master-btn" id="btnToggleInquiry">
+            <span class="dock-seal">问</span>
+            <span class="dock-label">问话手折</span>
+          </button>
+        </div>
+
+        <!-- 悬浮窗 1：公堂四令签匣（点击「公堂令签」后浮出） -->
+        <div class="stage-popover hidden" id="tallyPopover">
+          <div class="popover-head">
+            <span>公堂令签 · 择签拍案</span>
+            <button class="icon-close" id="btnCloseTally">×</button>
+          </div>
+          <div class="tally-rack">
+            <button class="tally-slip" id="btnCourtesy">
+              <span class="tally-seal">礼</span>
+              <span class="tally-icon" id="iconCourtesy"></span>
+              <div class="tally-info">
+                <div class="tally-head">
+                  <span class="tally-name">以礼相待</span>
+                  <span class="tally-cost">-1 刻</span>
+                </div>
+                <p class="tally-desc">温言循礼，套取新口供</p>
+              </div>
+            </button>
+
+            <button class="tally-slip" id="btnPresent">
+              <span class="tally-seal">证</span>
+              <span class="tally-icon" id="iconPresent"></span>
+              <div class="tally-info">
+                <div class="tally-head">
+                  <span class="tally-name">拍案亮证</span>
+                  <span class="tally-cost">-1 刻 · QTE</span>
+                </div>
+                <p class="tally-desc">出示物证，重创心理破绽</p>
+              </div>
+            </button>
+
+            <button class="tally-slip" id="btnConfront">
+              <span class="tally-seal">质</span>
+              <span class="tally-icon" id="iconConfront"></span>
+              <div class="tally-info">
+                <div class="tally-head">
+                  <span class="tally-name">口供对质</span>
+                  <span class="tally-cost">-1 刻 · QTE</span>
+                </div>
+                <p class="tally-desc">交叉质证，当堂揭穿谎言</p>
+              </div>
+            </button>
+
+            <button class="tally-slip danger" id="btnPressure">
+              <span class="tally-seal crimson">威</span>
+              <span class="tally-icon crimson" id="iconPressure"></span>
+              <div class="tally-info">
+                <div class="tally-head">
+                  <span class="tally-name">绣春威压</span>
+                  <span class="tally-cost">-1 刻 · -1 公信</span>
+                </div>
+                <p class="tally-desc" id="pressureDesc">防线 ≤ 50 可强行突破</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 悬浮窗 2：问话手折（点击「问话手折」后浮出） -->
+        <div class="stage-popover hidden" id="inquiryPopover">
+          <div class="popover-head">
+            <span>问话手折 · 0 刻消耗</span>
+            <button class="icon-close" id="btnCloseInquiry">×</button>
+          </div>
+          <div class="quick-questions" id="quickQuestions"></div>
+          <form class="ask-form" id="askForm">
+            <textarea
+              id="askInput"
+              rows="3"
+              placeholder="提笔拟问：如“亥初你在何处？”“沉香灰从何而来？”"
+            ></textarea>
+            <div class="ask-actions">
+              <span class="ask-tip"><kbd>Enter</kbd> 当堂发问</span>
+              <button type="submit" class="btn btn-gold" id="btnAskSubmit">发问</button>
+            </div>
+          </form>
+          <p class="hint-text hidden" id="hintText"></p>
+        </div>
+
+        <!-- 屏幕正中状态变化特写横幅（防线骤降 / 公信受损 / 刻漏预警，带延迟残影扣血条） -->
+        <div class="center-meter-cutin hidden" id="centerMeterCutin">
+          <div class="cutin-header">
+            <span class="cutin-kicker" id="cutinKicker">心防受创</span>
+            <span class="cutin-delta" id="cutinDelta">-50</span>
+          </div>
+          <div class="cutin-title" id="cutinTitle">胡振海 · 心理防线骤降</div>
+          <div class="cutin-bar-track" id="cutinBarTrack">
+            <div class="cutin-bar-ghost" id="cutinBarGhost" style="width: 100%"></div>
+            <div class="cutin-bar-fill" id="cutinBarFill" style="width: 50%"></div>
+          </div>
+          <div class="cutin-transition" id="cutinTransition">😌 镇定 → 😥 动摇</div>
+        </div>
+
+        <!-- 破绽击破印章浮层 -->
+        <div class="breakthrough-overlay hidden" id="breakthroughOverlay">
+          <div class="breakthrough-stamp">
+            <div class="stamp-kicker" id="stampKicker">破绽击破</div>
+            <div class="stamp-title" id="breakthroughTitle">沉香溯源</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部视觉小说台词 & 逐句戳穿谎言辩论框 -->
+      <div class="vn-dialogue-box" id="vnDialogueBox">
+        <div class="vn-dialogue-head">
+          <div class="vn-head-left">
+            <span class="vn-speaker-tag" id="vnSpeaker">镇抚司案牍</span>
+            <div class="statement-pager" id="statementPager">
+              <button class="pager-btn" id="btnStmtPrev" title="上一句证词">◀</button>
+              <span class="pager-index" id="stmtIndexLabel">证词 1 / 3</span>
+              <button class="pager-btn" id="btnStmtNext" title="下一句证词">▶</button>
+              <button class="btn btn-crimson btn-sm" id="btnCallOutLie">⚡ 戳穿此句</button>
+            </div>
+          </div>
+          <span class="vn-dialogue-meta" id="vnDialogueMeta">翻阅证词找出谎言句，点击「戳穿此句」或拖入物证！</span>
+        </div>
+        <div class="vn-dialogue-text" id="vnDialogueText">
+          万历十四年秋祭前夜，定陵享殿密室「苍璧玉圭」失窃。请提审嫌疑人，翻阅其证词、以铁证戳穿谎言。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 惊堂木精准拍案 QTE 浮层 ==================== -->
+  <div class="gavel-overlay hidden" id="gavelOverlay">
+    <div class="gavel-panel">
+      <div class="gavel-kicker" id="gavelActionLabel">惊堂拍案 · 气势交锋</div>
+      <div class="gavel-versus" id="gavelVersus">
+        <img class="gavel-vs-img" id="gavelLeftImg" src="./assets/ev_wood_token.png" alt="证物" />
+        <span class="gavel-vs-badge">质证</span>
+        <img class="gavel-vs-img" id="gavelRightImg" src="./assets/portrait_hu.png" alt="嫌疑人" />
+      </div>
+      <div class="gavel-block" id="gavelBlock">惊 堂 木</div>
+      <div class="gavel-track">
+        <div class="gavel-sweetspot"></div>
+        <div class="gavel-needle" id="gavelNeedle"></div>
+      </div>
+      <div class="gavel-footer">
+        <span class="gavel-hint">指针进入中央金色区发亮时，按 <kbd>Space</kbd> 或点击拍案！</span>
+        <button class="btn btn-crimson btn-lg" id="btnGavelStrike">拍案！（Space）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 居中大卷轴关键文字演出浮层 -->
+  <div class="modal-backdrop" id="centerScrollModal">
+    <div class="center-scroll-card">
+      <div class="center-scroll-media" id="centerScrollMedia">
+        <img id="centerScrollImg" src="./assets/ev_wood_token.png" alt="关键证物" />
+      </div>
+      <div class="center-scroll-kicker" id="centerScrollKicker">破绽击破 · 关键招供</div>
+      <h3 class="center-scroll-title" id="centerScrollTitle">符牌失窃与酒肆行踪</h3>
+      <div class="center-scroll-body" id="centerScrollBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-crimson btn-lg" id="btnCenterScrollConfirm">明白，继续审讯</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完整堂审实录抽屉弹窗 -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h3 class="modal-title">北镇抚司 · 堂审实录</h3>
+        <button class="icon-close" data-close="historyModal">×</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- 开场密令弹窗（由主界面进入案件后展示，默认不阻塞主界面） -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card memorial-card">
+      <div class="modal-seal">急令</div>
+      <div class="intro-banner">
+        <img src="./assets/bg_hall.png" alt="定陵享殿夜景" />
+        <div class="intro-banner-caption">万历十四年秋 · 昌平天寿山定陵享殿</div>
+      </div>
+      <h2 class="modal-title">锦衣卫北镇抚司 · 急令</h2>
+      <div class="memorial-body" style="margin-top: 8px;">
+        <p>明日卯时秋祭大典，礼部钦赐<strong class="kw-red">「苍璧玉圭」</strong>却于今夜亥初离奇失窃！</p>
+        <ul class="intro-rules">
+          <li><strong>一 · 提灯夜勘</strong>：移动鼠标提灯照亮享殿，按住细查采集 4 处<strong class="kw-red">高清物证</strong>。</li>
+          <li><strong>二 · 轻松推理</strong>：右侧<strong class="kw-red">「锦衣推理罗盘」</strong>会全程指引下一步，拖拽物证或拍下<strong class="kw-red">惊堂木</strong>即可层层破防！</li>
+          <li><strong>三 · 上奏定案</strong>：真相大白后点击「呈递奏疏」指认真凶封赏结案。</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-crimson btn-lg" id="btnStartCase">提灯入殿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选择物证 / 口供 弹窗 -->
+  <div class="modal-backdrop" id="pickerModal">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h3 id="pickerTitle">选择要出示的物证</h3>
+        <button class="icon-close" data-close="pickerModal">×</button>
+      </div>
+      <p class="modal-desc" id="pickerDesc">请选择一项拍案呈堂，质问当前嫌疑人。</p>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+
+  <!-- 呈递奏疏（结案）弹窗 -->
+  <div class="modal-backdrop" id="verdictModal">
+    <div class="modal-card memorial-card">
+      <div class="modal-header-row">
+        <h3 class="modal-title">呈递定案奏疏</h3>
+        <button class="icon-close" data-close="verdictModal">×</button>
+      </div>
+      <p class="modal-desc">请依据勘验与堂审所得铁证，指认盗取苍璧玉圭之真凶、作案手法与真实动机。</p>
+      <div class="verdict-evidence-strip" id="verdictEvidenceStrip"></div>
+      <form id="verdictForm" class="verdict-form">
+        <div class="form-field">
+          <span>一、点击头像指认真凶</span>
+          <input type="hidden" id="verdictCulprit" value="lu_chengen" />
+          <div class="culprit-grid" id="culpritGrid">
+            <button type="button" class="culprit-pick selected" data-culprit="lu_chengen">
+              <img src="./assets/portrait_lu.png" alt="陆承恩" />
+              <strong>陆承恩</strong>
+              <span>钦天监监副</span>
+            </button>
+            <button type="button" class="culprit-pick" data-culprit="shen_qingwu">
+              <img src="./assets/portrait_shen.png" alt="沈青梧" />
+              <strong>沈青梧</strong>
+              <span>工部画师</span>
+            </button>
+            <button type="button" class="culprit-pick" data-culprit="hu_zhenhai">
+              <img src="./assets/portrait_hu.png" alt="胡振海" />
+              <strong>胡振海</strong>
+              <span>守陵千户</span>
+            </button>
+          </div>
+        </div>
+        <label class="form-field">
+          <span>二、作案手法</span>
+          <select id="verdictMethod" required>
+            <option value="hidden_passage_clock">暗调更漏制造不在场证明，借享殿通风暗格盗圭并遗落符牌嫁祸</option>
+            <option value="bribe_guard">勾结守陵兵丁于亥初正门开锁盗取</option>
+            <option value="fake_repair">借修缮藻井之机将玉圭藏入颜料箱带出</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>三、作案动机</span>
+          <select id="verdictMotive" required>
+            <option value="cover_fake_jade">早年监造礼器以岫玉充苍璧，惧明日钦差验色败露而盗圭灭迹</option>
+            <option value="revenge_court">因家父受工部排挤，借毁坏秋祭大典报复朝廷</option>
+            <option value="sell_treasure">沉溺酒赌债台高筑，企图盗卖皇陵重器偿债</option>
+          </select>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="verdictModal">继续审讯</button>
+          <button type="submit" class="btn btn-crimson btn-lg">盖印上奏</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 结案奏疏批红结果弹窗（含圣旨赏银封赏与成就勋章墙） -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card memorial-card result-card">
+      <div class="result-rank-seal" id="resultRank">甲上</div>
+      <p class="modal-subtitle" id="resultScore">断案评分：96 分</p>
+      <h2 class="modal-title" id="resultTitle">真相大白 · 圣眷正隆</h2>
+
+      <!-- 圣旨恩赏与赏金回馈 -->
+      <div class="reward-banner" id="rewardBanner">
+        <div class="reward-kicker">圣 旨 恩 赏</div>
+        <div class="reward-bounty" id="rewardBounty">钦赐赏银 三千两 · 赐飞鱼服一袭</div>
+        <div class="reward-title-grant" id="rewardTitleGrant">晋升：锦衣卫北镇抚司千户</div>
+      </div>
+
+      <!-- 本局解锁成就勋章墙 -->
+      <div class="achievement-shelf" id="achievementShelf"></div>
+
+      <div class="memorial-paper" id="resultMemorial"></div>
+      <div class="truth-box">
+        <h4>案情复盘</h4>
+        <p id="resultTruth"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnResultMenu">返回主界面</button>
+        <button class="btn btn-gold" id="btnResultShare">🖼️ 保存华丽分享图</button>
+        <button class="btn btn-ghost" id="btnPlayAgain">重审本案</button>
+        <button class="btn btn-crimson btn-lg" id="btnNextCase">启封下一案：卷二 · 永陵失银案 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可选 AI 引擎设置弹窗 -->
+  <div class="modal-backdrop" id="aiModal">
+    <div class="modal-card">
+      <div class="modal-header-row">
+        <h3>AI 推理引擎配置</h3>
+        <button class="icon-close" data-close="aiModal">×</button>
+      </div>
+      <p class="modal-desc">
+        默认启用<strong>本地内置语义推理引擎（零费用离线）</strong>。如需体验实时大模型对白，可在此开启 OpenAI 兼容接口；异常时自动回退本地引擎。
+      </p>
+      <form id="aiConfigForm" class="verdict-form">
+        <label class="checkbox-row">
+          <input type="checkbox" id="aiEnabled" />
+          <span>启用外部 OpenAI 兼容 LLM 增强对白</span>
+        </label>
+        <label class="form-field">
+          <span>API Base URL（选填）</span>
+          <input type="text" id="aiBaseUrl" placeholder="留空默认 https://api.openai.com/v1" />
+        </label>
+        <label class="form-field">
+          <span>API Key（仅保存在当前浏览器内存）</span>
+          <input type="password" id="aiApiKey" placeholder="sk-..." />
+        </label>
+        <label class="form-field">
+          <span>Model 名称（选填）</span>
+          <input type="text" id="aiModel" placeholder="留空默认 gpt-4o-mini" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="aiModal">取消</button>
+          <button type="submit" class="btn btn-gold">保存配置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script type="module" src="./app.js?v=20261204"></script>
+</body>
+</html>
